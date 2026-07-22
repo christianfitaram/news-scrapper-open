@@ -102,7 +102,7 @@ class OllamaProvider:
 
     @staticmethod
     def _default_timeout(timeout: int | None = None) -> int:
-        return timeout if timeout is not None else int(os.getenv("OLLAMA_TIMEOUT", "60"))
+        return timeout if timeout is not None else int(os.getenv("OLLAMA_TIMEOUT", "180"))
 
     def _generate_with_model(
         self,
@@ -121,7 +121,19 @@ class OllamaProvider:
         if options:
             payload["options"] = options
 
-        response = requests.post(self._build_api_url(), json=payload, timeout=timeout)
+        # Use a (connect, read) timeout so the connect timeout is short
+        # while the read timeout can be longer (prevents client closing
+        # the connection prematurely while the server is still working).
+        timeout_param = None
+        try:
+            if timeout is None:
+                timeout_param = None
+            else:
+                timeout_param = (5, int(timeout))
+        except Exception:
+            timeout_param = timeout
+
+        response = requests.post(self._build_api_url(), json=payload, timeout=timeout_param)
         response.raise_for_status()
         data = response.json()
         return data.get("response", "") if isinstance(data, dict) else ""
@@ -452,7 +464,7 @@ class OllamaProvider:
         }
 
 
-def call_to_ollama_sdk(text: str, timeout: int = 60) -> Dict[str, Any]:
+def call_to_ollama_sdk(text: str, timeout: int = 180) -> Dict[str, Any]:
     """Compatibility entry point for the legacy Ollama helper."""
     return OllamaProvider().clean_and_extract_entities(text, timeout=timeout)
 

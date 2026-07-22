@@ -75,7 +75,7 @@ class WebhookConfig:
     embedding_url: Optional[str] = None
     thread_events_url: Optional[str] = None
     signature: str = ""
-    timeout: int = 60
+    timeout: int = 180
     max_retries: int = 3
     async_workers: int = 2
     drain_timeout_seconds: int = 20
@@ -86,7 +86,7 @@ class WebhookConfig:
             embedding_url=os.getenv("WEBHOOK_URL"),
             thread_events_url=os.getenv("WEBHOOK_URL_THREAD_EVENTS"),
             signature=os.getenv("WEBHOOK_SIGNATURE", ""),
-            timeout=int(os.getenv("WEBHOOK_TIMEOUT", "60")),
+            timeout=int(os.getenv("WEBHOOK_TIMEOUT", "180")),
             max_retries=int(os.getenv("WEBHOOK_MAX_RETRIES", "3")),
             async_workers=max(1, int(os.getenv("WEBHOOK_ASYNC_WORKERS", "2"))),
             drain_timeout_seconds=max(0, int(os.getenv("WEBHOOK_DRAIN_TIMEOUT_SECONDS", "20"))),

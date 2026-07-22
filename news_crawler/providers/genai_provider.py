@@ -284,6 +284,6 @@ class GenAIProvider:
         }
 
 
-def call_to_genai_sdk(text: str, timeout: int = 60) -> Dict[str, Any]:
+def call_to_genai_sdk(text: str, timeout: int = 180) -> Dict[str, Any]:
     """Compatibility entry point for the legacy GenAI helper."""
     return GenAIProvider().clean_and_extract_entities(text, timeout=timeout)
